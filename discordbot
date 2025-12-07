@@ -1,0 +1,69 @@
+const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
+
+client.once('ready', () => {
+    console.log(`✅ ${client.user.tag} je online!`);
+    client.user.setActivity('Dobrodošlice!');
+});
+
+client.on('guildMemberAdd', async (member) => {
+    const channel = member.guild.channels.cache.find(ch => ch.name === 'dobrodošlica');
+    
+    if (channel) {
+        const embed = new EmbedBuilder()
+            .setColor(0x00FF00)
+            .setTitle(`🎉 Dobrodošao/la, ${member.user.username}!`)
+            .setDescription(`${member}, dobrodošao/la na **${member.guild.name}**!`)
+            .setThumbnail(member.user.displayAvatarURL())
+            .addFields(
+                { name: '👤 Korisnik', value: `<@${member.user.id}>`, inline: true },
+                { name: '👥 Članova', value: `${member.guild.memberCount}`, inline: true },
+                { name: '📅 Danas', value: new Date().toLocaleDateString(), inline: true }
+            )
+            .setFooter({ text: 'Uživaj na serveru! 🎮' })
+            .setTimestamp();
+        
+        await channel.send({ content: `👋 <@${member.user.id}>`, embeds: [embed] });
+        
+        // Dodaj reakcije
+        try {
+            const msg = await channel.send("Reaguj na dobrodošlicu!");
+            await msg.react('👋');
+            await msg.react('🎉');
+            await msg.react('🤗');
+            await msg.delete();
+        } catch {}
+    }
+    
+    // Pošalji DM
+    try {
+        await member.send(`Zdravo ${member.user.username}! 👋\nDobrodošao/la na **${member.guild.name}**!\n\nPročitaj pravila i uživaj! 🎮`);
+    } catch {}
+});
+
+// Komanda !ping
+client.on('messageCreate', async (message) => {
+    if (message.content === '!ping') {
+        const msg = await message.reply('🏓 Računam...');
+        const latency = msg.createdTimestamp - message.createdTimestamp;
+        await msg.edit(`🏓 Pong! Latency: ${latency}ms | API: ${client.ws.ping}ms`);
+    }
+    
+    if (message.content === '!help') {
+        const embed = new EmbedBuilder()
+            .setColor(0x0099FF)
+            .setTitle('🆘 Pomoć - Komande')
+            .setDescription('Dostupne komande:')
+            .addFields(
+                { name: '!ping', value: 'Provjeri ping bota', inline: true },
+                { name: '!server', value: 'Info o serveru', inline: true },
+                { name: '!user', value: 'Info o korisniku', inline: true }
+            )
+            .setFooter({ text: 'Dobrodošlica Bot' });
+        
+        await message.reply({ embeds: [embed] });
+    }
+});
+
+// TOKEN - OBRISI OVAJ I STAVI SVOJ!
+client.login('MTQ0NzE5MDYxMjg5NjkwNzM4Nw.GcKYk2.p4DYaOcj3-yTnXlae4GMlh6ze7yWuRXafq0I5o');
